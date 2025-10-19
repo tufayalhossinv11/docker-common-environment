@@ -1,0 +1,42 @@
+volumes:
+  common-mysql-db:
+    external: true
+    name: 'common-mysql-db'
+
+services:
+
+  mysql:
+    image: 'mysql:${MYSQL_IMAGE_TAG}'
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --default-authentication-plugin=mysql_native_password
+      - --local-infile=1
+      - --secure-file-priv=/sqls
+    env_file:
+      - ./envs/mysql.env
+    volumes:
+      - common-mysql-db:/var/lib/mysql
+      - ./mysql/sqls:/sqls
+    networks:
+      common-net:
+        aliases:
+          - common-mysql
+
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    depends_on:
+      - mysql
+    ports:
+      - '8080:80'
+    environment:
+      PMA_HOST: common-mysql # Connects to the 'mysql' service
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD} # Reads root password from your .env file
+    networks:
+      - common-net
+
+
+networks:
+  common-net:
+    external: true
+    driver: bridge
