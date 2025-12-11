@@ -32,9 +32,19 @@ services:
     environment:
       PMA_HOST: common-mysql # Connects to the 'mysql' service
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD} # Reads root password from your .env file
+      PMA_PORT: 3306
+      UPLOAD_LIMIT: 100M
     networks:
       - common-net
 
+  redis:
+    image: 'redis:alpine'
+    ports:
+      - '6379:6379'
+    networks:
+      common-net:
+        aliases:
+          - common-redis
 
 networks:
   common-net:
