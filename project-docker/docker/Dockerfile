@@ -1,4 +1,4 @@
-FROM php:8.3-fpm
+FROM php:8.4-fpm
 
 # Arguments for user and group IDs to match the host user.
 ARG UID=1000
@@ -9,8 +9,9 @@ RUN apt-get update && apt-get install -y \
     build-essential libpng-dev libjpeg62-turbo-dev libfreetype6-dev \
     locales zip jpegoptim optipng pngquant gifsicle vim unzip git curl \
     libonig-dev libxml2-dev nodejs npm \
-    && apt-get install -y libzip-dev zip unzip \
-    && docker-php-ext-install zip \
+    libzip-dev libicu-dev libpq-dev \
+    && docker-php-ext-configure intl \
+    && docker-php-ext-install zip intl \
     && rm -rf /var/lib/apt/lists/*
 
 # 🧩 Install WeasyPrint + dependencies (Debian 13 compatible)
@@ -22,11 +23,11 @@ RUN apt-get update && apt-get install -y \
     && ln -s /usr/local/bin/weasyprint /usr/bin/weasyprint
 
 # Install PHP extensions
-RUN docker-php-ext-install pdo_mysql mbstring exif pcntl bcmath gd
+RUN docker-php-ext-install pdo_mysql pdo_pgsql mbstring exif pcntl bcmath gd
 
 # Get latest Composer
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
-
+RUN git config --global --add safe.directory /var/www/html
 # Set the working directory
 WORKDIR /var/www/html
 
